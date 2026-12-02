@@ -22,8 +22,20 @@ def validate(text: str) -> None:
         raise ValueError("entry must be a single line")
 
 
+def excuse_profile(text: str) -> dict:
+    body = text[:-1] if text.endswith("\n") else text
+    return {
+        "characters": len(body),
+        "opens_with_apology": body.startswith("Sorry I'm late"),
+        "premise_is_calendar": "calendar" in body and "video link" in body,
+        "avoids_stock_premises": all(w not in body.lower() for w in ("traffic", "dog")),
+    }
+
 def main() -> None:
     validate(TEXT)
+    profile = excuse_profile(TEXT)
+    if not all(profile[key] for key in ("opens_with_apology", "premise_is_calendar", "avoids_stock_premises")):
+        raise ValueError("excuse lost its apology, its calendar premise, or used a stock premise")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
